@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="320dp"
+    android:viewportWidth="240"
+    android:viewportHeight="320">
+    <!-- 双马尾 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,72 C30,72 18,124 34,174 C44,208 70,218 80,192 C62,160 58,112 78,88 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M178,72 C210,72 222,124 206,174 C196,208 170,218 160,192 C178,160 182,112 162,88 Z" />
+    <!-- 头 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M120,52 m-34,0 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0" />
+    <!-- 刘海 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M84,56 C88,20 152,20 156,56 C140,42 100,42 84,56 Z" />
+    <!-- 身体 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M80,98 C56,122 46,182 40,302 L200,302 C194,182 184,122 160,98 C146,114 94,114 80,98 Z" />
+</vector>
