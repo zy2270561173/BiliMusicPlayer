@@ -101,6 +101,10 @@ class Settings(context: Context) {
         get() = sp.getBoolean(KEY_AUTO_UPDATE, true)
         set(value) = sp.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
 
+    var ghProxy: Boolean
+        get() = sp.getBoolean(KEY_GH_PROXY, true)
+        set(value) = sp.edit().putBoolean(KEY_GH_PROXY, value).apply()
+
     var bassBoost: Int
         get() = sp.getInt(KEY_BASS_BOOST, 0)
         set(value) = sp.edit().putInt(KEY_BASS_BOOST, value.coerceIn(0, 1000)).apply()
@@ -203,6 +207,7 @@ class Settings(context: Context) {
         private const val KEY_LYRIC_TRANSLATION = "lyric_translation"
         private const val KEY_BT_AUTOPLAY = "bt_autoplay"
         private const val KEY_AUTO_UPDATE = "auto_check_update"
+        private const val KEY_GH_PROXY = "gh_proxy"
         private const val KEY_BASS_BOOST = "bass_boost"
         private const val KEY_LOUDNESS_GAIN = "loudness_gain"
         private const val KEY_THEME = "theme_id"

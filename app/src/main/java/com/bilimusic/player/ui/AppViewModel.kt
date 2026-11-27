@@ -76,6 +76,7 @@ data class AppUiState(
     val update: com.bilimusic.player.net.GitHubRelease? = null,
     val btAutoPlay: Boolean = true,
     val autoCheckUpdate: Boolean = true,
+    val ghProxy: Boolean = true,
     val bassBoost: Int = 0,
     val loudnessGain: Int = 0,
     val bgPath: String? = null,
@@ -117,6 +118,7 @@ class AppViewModel : ViewModel() {
             lyricTranslation = settings.lyricTranslation,
             btAutoPlay = settings.btAutoPlay,
             autoCheckUpdate = settings.autoCheckUpdate,
+            ghProxy = settings.ghProxy,
             bassBoost = settings.bassBoost,
             loudnessGain = settings.loudnessGainMb,
             bgBlur = settings.backgroundBlur,
@@ -316,6 +318,12 @@ class AppViewModel : ViewModel() {
         _ui.update { it.copy(autoCheckUpdate = enabled) }
     }
 
+    fun setGhProxy(enabled: Boolean) {
+        settings.ghProxy = enabled
+        _ui.update { it.copy(ghProxy = enabled) }
+        toast(if (enabled) "已开启 gh-proxy 加速" else "已关闭 gh-proxy 加速")
+    }
+
     fun setBassBoost(value: Int) {
         settings.bassBoost = value
         _ui.update { it.copy(bassBoost = settings.bassBoost) }
@@ -332,7 +340,7 @@ class AppViewModel : ViewModel() {
 
     fun checkUpdate(manual: Boolean) {
         viewModelScope.launch {
-            val release = com.bilimusic.player.net.UpdateChecker.latest()
+            val release = com.bilimusic.player.net.UpdateChecker.latest(settings.ghProxy)
             if (release == null) {
                 if (manual) toast("检查更新失败，请检查网络")
                 return@launch
@@ -381,7 +389,12 @@ class AppViewModel : ViewModel() {
             return
         }
         val fileName = "BiliMusicPlayer-${update.version}.apk"
-        val request = android.app.DownloadManager.Request(android.net.Uri.parse(update.apkUrl))
+        val downloadUrl = if (settings.ghProxy) {
+            "https://gh-proxy.com/${update.apkUrl}"
+        } else {
+            update.apkUrl
+        }
+        val request = android.app.DownloadManager.Request(android.net.Uri.parse(downloadUrl))
             .setTitle("BiliMusicPlayer ${update.version}")
             .setMimeType(APK_MIME)
             .setNotificationVisibility(

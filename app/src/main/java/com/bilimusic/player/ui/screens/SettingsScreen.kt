@@ -370,6 +370,20 @@ fun SettingsScreen(vm: AppViewModel) {
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("GitHub 加速（gh-proxy.com）", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "检查更新和下载 APK 走代理，国内网络更稳定",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = ui.ghProxy,
+                        onCheckedChange = { vm.setGhProxy(it) }
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "当前版本 ${vm.appVersion()}",
                         style = MaterialTheme.typography.bodyMedium

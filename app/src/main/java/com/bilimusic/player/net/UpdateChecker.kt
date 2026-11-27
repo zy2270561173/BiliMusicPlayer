@@ -17,18 +17,21 @@ data class GitHubRelease(
 /** 读取 GitHub Releases 最新版本（公开仓库，无需鉴权） */
 object UpdateChecker {
 
-    private const val API =
+    private const val API_PATH =
         "https://api.github.com/repos/zy2270561173/BiliMusicPlayer/releases/latest"
+
+    private const val PROXY_PREFIX = "https://gh-proxy.com/"
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
 
-    suspend fun latest(): GitHubRelease? = withContext(Dispatchers.IO) {
+    suspend fun latest(useProxy: Boolean = false): GitHubRelease? = withContext(Dispatchers.IO) {
         runCatching {
+            val url = if (useProxy) "$PROXY_PREFIX$API_PATH" else API_PATH
             val request = Request.Builder()
-                .url(API)
+                .url(url)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "BiliMusicPlayer")
                 .build()

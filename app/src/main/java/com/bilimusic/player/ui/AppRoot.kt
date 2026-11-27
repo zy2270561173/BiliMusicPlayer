@@ -138,7 +138,12 @@ fun AppRoot(vm: AppViewModel) {
             },
             dismissButton = {
                 androidx.compose.foundation.layout.Row {
-                    TextButton(onClick = { vm.openUrl(update.pageUrl) }) { Text("发布页") }
+                    TextButton(onClick = {
+                        vm.openUrl(
+                            if (ui.ghProxy) "https://gh-proxy.com/${update.pageUrl}"
+                            else update.pageUrl
+                        )
+                    }) { Text("发布页") }
                     TextButton(onClick = { vm.dismissUpdate() }) { Text("稍后") }
                 }
             }
