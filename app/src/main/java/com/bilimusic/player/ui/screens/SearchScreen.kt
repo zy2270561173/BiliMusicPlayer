@@ -56,6 +56,12 @@ fun SearchScreen(
             .fillMaxSize()
             .statusBarsPadding()
     ) {
+        Text(
+            "搜索",
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 20.dp, top = 8.dp)
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -67,7 +73,7 @@ fun SearchScreen(
                 onValueChange = { vm.updateSearchQuery(it) },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                shape = RoundedCornerShape(26.dp),
+                shape = RoundedCornerShape(28.dp),
                 placeholder = { Text("搜索 B 站音乐 / MV / 合集", style = MaterialTheme.typography.bodyMedium) },
                 leadingIcon = {
                     Icon(

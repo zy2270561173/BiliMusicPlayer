@@ -124,6 +124,7 @@ fun PlayerScreen(
     var showLyricsDialog by remember { mutableStateOf(false) }
     var showSleepDialog by remember { mutableStateOf(false) }
     var lyricsExpanded by remember { mutableStateOf(false) }
+    var showEqSheet by remember { mutableStateOf(false) }
     var lyricText by remember { mutableStateOf("") }
     var fullscreen by remember { mutableStateOf(false) }
     val settings = vm.currentSettings()
@@ -473,6 +474,11 @@ fun PlayerScreen(
                     }
                 )
                 GlassFilterChip(
+                    selected = false,
+                    onClick = { showEqSheet = true },
+                    text = "音效"
+                )
+                GlassFilterChip(
                     selected = player.isVideo,
                     onClick = { vm.toggleMvMode() },
                     text = "MV"
@@ -599,6 +605,55 @@ fun PlayerScreen(
                 TextButton(onClick = { showSleepDialog = false }) { Text("关闭") }
             }
         )
+    }
+
+    if (showEqSheet) {
+        ModalBottomSheet(onDismissRequest = { showEqSheet = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+            ) {
+                Text("音效", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(10.dp))
+                com.bilimusic.player.player.EqPresets.all.chunked(4).forEach { rowPresets ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rowPresets.forEach { preset ->
+                            GlassFilterChip(
+                                selected = appUi.eqPreset == preset.id,
+                                onClick = { vm.setEqPreset(preset.id) },
+                                text = preset.label
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                Text(
+                    "低音增强 ${appUi.bassBoost / 10}%",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Slider(
+                    value = appUi.bassBoost.toFloat(),
+                    onValueChange = { vm.setBassBoost(it.toInt()) },
+                    valueRange = 0f..1000f
+                )
+                Text(
+                    "响度均衡 %.1f dB".format(appUi.loudnessGain / 100f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Slider(
+                    value = appUi.loudnessGain.toFloat(),
+                    onValueChange = { vm.setLoudnessGain(it.toInt()) },
+                    valueRange = 0f..1500f
+                )
+                Text(
+                    "与设置页的音效参数同步",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 
     if (showQueue) {

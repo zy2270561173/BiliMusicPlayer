@@ -80,9 +80,35 @@ fun LibraryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("我的", style = MaterialTheme.typography.headlineMedium, color = AccentPurple, modifier = Modifier.weight(1f))
+                Text("我的", style = MaterialTheme.typography.headlineLarge, color = AccentPurple, modifier = Modifier.weight(1f))
                 IconButton(onClick = onOpenSettings) {
                     Icon(Icons.Rounded.Settings, contentDescription = "设置")
+                }
+            }
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                GlassCard(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    Column {
+                        Text("${library.favorites.size}", style = MaterialTheme.typography.headlineMedium)
+                        Text("我喜欢", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                GlassCard(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    Column {
+                        Text("${library.playlists.size}", style = MaterialTheme.typography.headlineMedium)
+                        Text("我的歌单", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
