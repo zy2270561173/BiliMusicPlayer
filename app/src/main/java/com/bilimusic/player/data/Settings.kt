@@ -120,6 +120,10 @@ class Settings(context: Context) {
         get() = sp.getInt(KEY_LOUDNESS_GAIN, 0)
         set(value) = sp.edit().putInt(KEY_LOUDNESS_GAIN, value.coerceIn(0, 1500)).apply()
 
+    var eqPreset: String
+        get() = sp.getString(KEY_EQ_PRESET, "flat") ?: "flat"
+        set(value) = sp.edit().putString(KEY_EQ_PRESET, value).apply()
+
     var themeId: String
         get() = sp.getString(KEY_THEME, "purple") ?: "purple"
         set(value) = sp.edit().putString(KEY_THEME, value).apply()
@@ -218,6 +222,7 @@ class Settings(context: Context) {
         private const val KEY_LYRIC_SOURCE = "lyric_source"
         private const val KEY_BASS_BOOST = "bass_boost"
         private const val KEY_LOUDNESS_GAIN = "loudness_gain"
+        private const val KEY_EQ_PRESET = "eq_preset"
         private const val KEY_THEME = "theme_id"
         private const val KEY_BG_SOURCE = "bg_source"
         private const val KEY_BG_BLUR = "bg_blur"

@@ -81,6 +81,7 @@ data class AppUiState(
         com.bilimusic.player.model.LyricSource.AUTO,
     val bassBoost: Int = 0,
     val loudnessGain: Int = 0,
+    val eqPreset: String = "flat",
     val bgPath: String? = null,
     val bgBlur: Int = 18,
     val bgDim: Int = 35,
@@ -124,6 +125,7 @@ class AppViewModel : ViewModel() {
             lyricSource = settings.lyricSource,
             bassBoost = settings.bassBoost,
             loudnessGain = settings.loudnessGainMb,
+            eqPreset = settings.eqPreset,
             bgBlur = settings.backgroundBlur,
             bgDim = settings.backgroundDim,
             quote = settings.lastQuote,
@@ -336,15 +338,33 @@ class AppViewModel : ViewModel() {
         }
     }
 
+    fun setEqPreset(id: String) {
+        val preset = com.bilimusic.player.player.EqPresets.byId(id)
+        settings.eqPreset = id
+        settings.bassBoost = preset.bass
+        settings.loudnessGainMb = preset.loudness
+        _ui.update {
+            it.copy(
+                eqPreset = id,
+                bassBoost = preset.bass,
+                loudnessGain = preset.loudness
+            )
+        }
+        com.bilimusic.player.player.AudioEffects.applyPreset(id)
+        toast("音效：${preset.label}")
+    }
+
     fun setBassBoost(value: Int) {
         settings.bassBoost = value
-        _ui.update { it.copy(bassBoost = settings.bassBoost) }
+        settings.eqPreset = "custom"
+        _ui.update { it.copy(bassBoost = settings.bassBoost, eqPreset = "custom") }
         com.bilimusic.player.player.AudioEffects.update()
     }
 
     fun setLoudnessGain(value: Int) {
         settings.loudnessGainMb = value
-        _ui.update { it.copy(loudnessGain = settings.loudnessGainMb) }
+        settings.eqPreset = "custom"
+        _ui.update { it.copy(loudnessGain = settings.loudnessGainMb, eqPreset = "custom") }
         com.bilimusic.player.player.AudioEffects.update()
     }
 

@@ -312,6 +312,31 @@ fun SettingsScreen(vm: AppViewModel) {
                     onValueChange = { vm.setLyricOffset((it / 100).toInt() * 100) },
                     valueRange = -2000f..2000f
                 )
+                Text("音效预设", style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    com.bilimusic.player.player.EqPresets.all.take(4).forEach { preset ->
+                        GlassFilterChip(
+                            selected = ui.eqPreset == preset.id,
+                            onClick = { vm.setEqPreset(preset.id) },
+                            text = preset.label
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    com.bilimusic.player.player.EqPresets.all.drop(4).forEach { preset ->
+                        GlassFilterChip(
+                            selected = ui.eqPreset == preset.id,
+                            onClick = { vm.setEqPreset(preset.id) },
+                            text = preset.label
+                        )
+                    }
+                }
                 Text("低音增强 ${ui.bassBoost / 10}%", style = MaterialTheme.typography.bodyMedium)
                 Slider(
                     value = ui.bassBoost.toFloat(),
@@ -483,7 +508,7 @@ fun SettingsScreen(vm: AppViewModel) {
         SectionTitle("关于")
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column {
-                Text("哔哩音乐 v1.0", style = MaterialTheme.typography.titleMedium)
+                Text("哔哩音乐 v${vm.appVersion()}", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "数据来自哔哩哔哩公开接口，接口文档参考 bilibili-API-collect（WBI 签名 / playurl）。" +

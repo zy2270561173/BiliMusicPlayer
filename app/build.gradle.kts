@@ -31,8 +31,8 @@ android {
         applicationId = "com.bilimusic.player"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.6.0"
+        versionCode = 10
+        versionName = "1.7.1"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
