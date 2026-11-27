@@ -6,6 +6,11 @@ import android.media.AudioManager
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -117,6 +122,7 @@ fun PlayerScreen(
     var showQueue by remember { mutableStateOf(false) }
     var showLyricsDialog by remember { mutableStateOf(false) }
     var showSleepDialog by remember { mutableStateOf(false) }
+    var lyricsExpanded by remember { mutableStateOf(false) }
     var lyricText by remember { mutableStateOf("") }
     var fullscreen by remember { mutableStateOf(false) }
     val settings = vm.currentSettings()
@@ -481,7 +487,18 @@ fun PlayerScreen(
 
             Spacer(Modifier.height(4.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(player.bvid) {
+                        var total = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { total = 0f },
+                            onVerticalDrag = { _, delta -> total += delta },
+                            onDragEnd = {
+                                if (total < -60.dp.toPx()) lyricsExpanded = true
+                            }
+                        )
+                    },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -509,6 +526,12 @@ fun PlayerScreen(
                         vm.setLyricTranslation(!appUi.lyricTranslation)
                     }
                 )
+                Text(
+                    "  全屏",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { lyricsExpanded = true }
+                )
                 Spacer(Modifier.weight(1f))
                 Text(
                     "导入 / 替换 LRC",
@@ -530,6 +553,22 @@ fun PlayerScreen(
             )
             }
         }
+    }
+
+    AnimatedVisibility(
+        visible = lyricsExpanded,
+        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+    ) {
+        LyricsFullPage(
+            player = player,
+            lyrics = lyrics,
+            translations = translations,
+            positionMs = player.positionMs,
+            smoothPosition = smoothPosition,
+            offsetMs = appUi.lyricOffsetMs,
+            onClose = { lyricsExpanded = false }
+        )
     }
 
     if (showLyricsDialog) {
@@ -768,6 +807,121 @@ private fun KaraokeLine(
                 color = Color.White.copy(alpha = 0.55f),
                 textAlign = TextAlign.Center
             )
+        }
+    }
+}
+
+@Composable
+private fun LyricsFullPage(
+    player: PlayerUiState,
+    lyrics: List<LyricLine>,
+    translations: List<LyricLine>,
+    positionMs: Long,
+    smoothPosition: State<Long>,
+    offsetMs: Int,
+    onClose: () -> Unit
+) {
+    val adjusted = positionMs + offsetMs
+    val active = lyrics.indexOfLast { it.timeMs <= adjusted }.coerceAtLeast(0)
+    val listState = rememberLazyListState()
+    LaunchedEffect(active) {
+        if (lyrics.isNotEmpty()) listState.animateScrollToItem((active - 1).coerceAtLeast(0))
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xF20D1124))
+            .pointerInput(Unit) {
+                var total = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { total = 0f },
+                    onVerticalDrag = { _, delta -> total += delta },
+                    onDragEnd = { if (total > 90.dp.toPx()) onClose() }
+                )
+            }
+    ) {
+        AsyncImage(
+            model = player.artwork,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().blur(70.dp),
+            contentScale = ContentScale.Crop
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Black.copy(alpha = 0.55f), Color(0xF20D1124))
+                    )
+                )
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AsyncImage(
+                    model = player.artwork,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.08f)),
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        player.title.ifBlank { "未在播放" },
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        player.artist,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Text(
+                    "收起",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { onClose() }
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(vertical = 24.dp)
+            ) {
+                itemsIndexed(lyrics) { index, line ->
+                    val isActive = index == active
+                    val nextTime = lyrics.getOrNull(index + 1)?.timeMs ?: (line.timeMs + 6_000)
+                    KaraokeLine(
+                        text = line.text,
+                        words = line.words,
+                        startMs = line.timeMs,
+                        endMs = nextTime,
+                        smoothPosition = smoothPosition,
+                        offsetMs = offsetMs,
+                        active = isActive,
+                        primary = MaterialTheme.colorScheme.primary,
+                        dimColor = Color.White.copy(alpha = 0.40f),
+                        style = if (isActive) MaterialTheme.typography.titleLarge
+                        else MaterialTheme.typography.bodyLarge,
+                        translation = translations.getOrNull(index)?.text
+                    )
+                }
+            }
         }
     }
 }

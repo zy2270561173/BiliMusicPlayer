@@ -152,7 +152,7 @@ class BiliClient(private val settings: Settings) {
         val base = parseVideo(data)
         val pages = data.get("pages")?.takeIf { it.isJsonArray }?.asJsonArray
             ?: return listOf(base)
-        if (pages.size() <= 1) return listOf(base)
+        if (pages.size() <= 1) return listOf(base.copy(pageCount = 1))
         return pages.mapNotNull { el ->
             runCatching {
                 val p = el.asJsonObject
@@ -163,7 +163,8 @@ class BiliClient(private val settings: Settings) {
                 base.copy(
                     cid = p.longOrZero("cid"),
                     title = part.ifBlank { base.title },
-                    durationSec = p.intOrZero("duration")
+                    durationSec = p.intOrZero("duration"),
+                    pageCount = pages.size()
                 )
             }.getOrNull()
         }

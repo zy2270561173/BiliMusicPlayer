@@ -86,19 +86,38 @@ fun TrackRow(
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(2.dp))
-            Text(
-                text = buildString {
-                    if (track.owner.isNotBlank()) append(track.owner)
-                    if (track.playCount > 0) {
-                        if (isNotEmpty()) append(" · ")
-                        append(fmtCount(track.playCount))
-                    }
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val badge = when {
+                    track.pageCount > 1 -> "分P合集 · ${track.pageCount}P"
+                    track.durationSec >= 900 -> "长视频"
+                    else -> null
+                }
+                if (badge != null) {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+                            .padding(horizontal = 6.dp, vertical = 1.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(
+                    text = buildString {
+                        if (track.owner.isNotBlank()) append(track.owner)
+                        if (track.playCount > 0) {
+                            if (isNotEmpty()) append(" · ")
+                            append(fmtCount(track.playCount))
+                        }
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         Text(
             text = fmtDuration(track.durationSec),

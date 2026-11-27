@@ -16,6 +16,7 @@ data class Track(
     val seasonMid: Long = 0L,
     val seasonTitle: String = "",
     val seasonCover: String = "",
+    val pageCount: Int = 0,
 ) {
     /** 多 P 视频每个分P共用 bvid，封面/歌词/AI 缓存必须带上 cid */
     val cacheKey: String get() = if (cid != 0L) "$bvid#$cid" else bvid
