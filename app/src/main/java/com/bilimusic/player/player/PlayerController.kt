@@ -57,6 +57,7 @@ object PlayerController {
     private var started: Boolean = false
     private val sourceCache = mutableMapOf<String, PlaybackSource>()
     var stopAfterCurrent: Boolean = false
+    private var lastProgressSaveAt: Long = 0L
 
     private fun sourceKey(track: Track, mode: PlayMode): String = "${track.cacheKey}#${mode.name}"
 
@@ -72,6 +73,7 @@ object PlayerController {
         if (started) return
         started = true
         IjkEngine.onCompletion = {
+            queue.getOrNull(index)?.let { ServiceLocator.repo.saveProgress(it, 0L) }
             scope.launch {
                 if (stopAfterCurrent) {
                     stopAfterCurrent = false
@@ -85,6 +87,13 @@ object PlayerController {
         }
         scope.launch {
             IjkEngine.state.collect { engine ->
+                val now = System.currentTimeMillis()
+                if (engine.prepared && engine.positionMs > 0 && now - lastProgressSaveAt > 5000) {
+                    lastProgressSaveAt = now
+                    queue.getOrNull(index)?.let {
+                        ServiceLocator.repo.saveProgress(it, engine.positionMs)
+                    }
+                }
                 _state.update {
                     it.copy(
                         isPlaying = engine.playing,
@@ -159,10 +168,17 @@ object PlayerController {
         startAt: Long,
         autoPlay: Boolean = true
     ) {
-        val effectiveStart = if (startAt == 0L && ServiceLocator.settings.introSkipSec > 0) {
-            ServiceLocator.settings.introSkipSec * 1000L
-        } else {
-            startAt
+        val effectiveStart = run {
+            if (startAt != 0L) return@run startAt
+            val saved = runCatching { ServiceLocator.repo.progress(track) }.getOrDefault(0L)
+            val duration = track.durationSec * 1000L
+            if (saved > 5000 && (duration <= 0 || saved < duration - 5000)) {
+                saved
+            } else if (ServiceLocator.settings.introSkipSec > 0) {
+                ServiceLocator.settings.introSkipSec * 1000L
+            } else {
+                0L
+            }
         }
         com.bilimusic.player.util.Diag.log(
             "PlayerController.playResolved bvid=${track.bvid} video=${source.isVideo} start=$effectiveStart label=${source.qualityLabel}"
@@ -222,6 +238,9 @@ object PlayerController {
 
     private suspend fun moveTo(target: Int) {
         if (target !in queue.indices) return
+        queue.getOrNull(index)?.let {
+            ServiceLocator.repo.saveProgress(it, IjkEngine.state.value.positionMs)
+        }
         val track = queue[target]
         index = target
         _state.update { it.copy(index = target, isLoadingQueue = true, error = null) }

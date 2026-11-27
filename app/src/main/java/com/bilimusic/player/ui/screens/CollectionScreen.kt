@@ -78,13 +78,55 @@ fun CollectionScreen(vm: AppViewModel, collection: CollectionUiState, favorites:
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 176.dp)
             ) {
+                item {
+                    val settings = vm.currentSettings()
+                    if (settings.lastPlayListId == collection.listId &&
+                        settings.lastPlayTrackTitle.isNotBlank() &&
+                        settings.lastPlayIndex in collection.tracks.indices
+                    ) {
+                        val resumeIndex = settings.lastPlayIndex
+                        com.bilimusic.player.ui.GlassCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp),
+                            onClick = { vm.playCollection(resumeIndex) }
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        "继续上次播放",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                    Text(
+                                        "第 ${resumeIndex + 1} 首 · ${settings.lastPlayTrackTitle}",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        "停在 ${com.bilimusic.player.util.fmtDuration((settings.lastPlayPositionMs / 1000).toInt())}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Icon(
+                                    Icons.Rounded.PlayArrow,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
                 itemsIndexed(collection.tracks) { index, track ->
                     TrackRow(
                         track = track,
                         index = index + 1,
                         isFavorite = track.bvid in favorites,
                         onClick = { vm.playCollection(index) },
-                        onFavorite = { vm.toggleFavorite(track) }
+                        onFavorite = { vm.toggleFavorite(track) },
+                        showBadge = !collection.listId.startsWith("video:")
                     )
                 }
                 item { Spacer(Modifier.height(24.dp)) }

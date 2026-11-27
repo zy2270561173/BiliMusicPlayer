@@ -380,6 +380,9 @@ class BiliRepository(
 
     fun clearCoverCache() = db.clearMuYunCovers()
 
+    fun progress(track: Track): Long = db.progress(track.cacheKey)
+    fun saveProgress(track: Track, positionMs: Long) = db.saveProgress(track.cacheKey, positionMs)
+
     fun cachedCover(track: Track): String? = db.muYunCover(track.cacheKey)
 
     // ------------------------------------------------------------ AI 纠正

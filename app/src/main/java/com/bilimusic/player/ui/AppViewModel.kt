@@ -849,6 +849,13 @@ class AppViewModel : ViewModel() {
 
     fun playCollection(index: Int) {
         val collection = _ui.value.collection
+        collection.tracks.getOrNull(index)?.let { selected ->
+            settings.lastPlayListId = collection.listId
+            settings.lastPlayListTitle = collection.title
+            settings.lastPlayIndex = index
+            settings.lastPlayTrackTitle = selected.title
+            settings.lastPlayPositionMs = runCatching { repo.progress(selected) }.getOrDefault(0L)
+        }
         if (collection.listId == "favorites") {
             viewModelScope.launch {
                 val expanded = mutableListOf<Track>()

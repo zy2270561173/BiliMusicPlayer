@@ -124,6 +124,26 @@ class Settings(context: Context) {
         get() = sp.getString(KEY_EQ_PRESET, "flat") ?: "flat"
         set(value) = sp.edit().putString(KEY_EQ_PRESET, value).apply()
 
+    var lastPlayListId: String
+        get() = sp.getString(KEY_LAST_LIST_ID, "") ?: ""
+        set(value) = sp.edit().putString(KEY_LAST_LIST_ID, value).apply()
+
+    var lastPlayListTitle: String
+        get() = sp.getString(KEY_LAST_LIST_TITLE, "") ?: ""
+        set(value) = sp.edit().putString(KEY_LAST_LIST_TITLE, value).apply()
+
+    var lastPlayIndex: Int
+        get() = sp.getInt(KEY_LAST_INDEX, 0)
+        set(value) = sp.edit().putInt(KEY_LAST_INDEX, value).apply()
+
+    var lastPlayTrackTitle: String
+        get() = sp.getString(KEY_LAST_TRACK, "") ?: ""
+        set(value) = sp.edit().putString(KEY_LAST_TRACK, value).apply()
+
+    var lastPlayPositionMs: Long
+        get() = sp.getLong(KEY_LAST_POSITION, 0L)
+        set(value) = sp.edit().putLong(KEY_LAST_POSITION, value).apply()
+
     var themeId: String
         get() = sp.getString(KEY_THEME, "purple") ?: "purple"
         set(value) = sp.edit().putString(KEY_THEME, value).apply()
@@ -223,6 +243,11 @@ class Settings(context: Context) {
         private const val KEY_BASS_BOOST = "bass_boost"
         private const val KEY_LOUDNESS_GAIN = "loudness_gain"
         private const val KEY_EQ_PRESET = "eq_preset"
+        private const val KEY_LAST_LIST_ID = "last_list_id"
+        private const val KEY_LAST_LIST_TITLE = "last_list_title"
+        private const val KEY_LAST_INDEX = "last_index"
+        private const val KEY_LAST_TRACK = "last_track"
+        private const val KEY_LAST_POSITION = "last_position"
         private const val KEY_THEME = "theme_id"
         private const val KEY_BG_SOURCE = "bg_source"
         private const val KEY_BG_BLUR = "bg_blur"

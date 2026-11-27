@@ -41,6 +41,7 @@ fun TrackRow(
     isPlaying: Boolean = false,
     onClick: () -> Unit,
     onFavorite: (() -> Unit)? = null,
+    showBadge: Boolean = true,
 ) {
     Row(
         modifier = Modifier
@@ -88,7 +89,7 @@ fun TrackRow(
             Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val badge = when {
-                    track.pageCount > 1 -> "分P合集 · ${track.pageCount}P"
+                    showBadge && track.pageCount > 1 -> "分P合集 · ${track.pageCount}P"
                     track.durationSec >= 900 -> "长视频"
                     else -> null
                 }

@@ -113,6 +113,15 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VE
         )
         db.execSQL(
             """
+            CREATE TABLE IF NOT EXISTS playback_progress (
+                trackKey TEXT PRIMARY KEY,
+                positionMs INTEGER,
+                updatedAt INTEGER
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
             CREATE TABLE history (
                 bvid TEXT PRIMARY KEY,
                 title TEXT,
@@ -202,6 +211,17 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VE
                 """.trimIndent()
             )
         }
+        if (oldVersion < 8) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS playback_progress (
+                    trackKey TEXT PRIMARY KEY,
+                    positionMs INTEGER,
+                    updatedAt INTEGER
+                )
+                """.trimIndent()
+            )
+        }
     }
 
     // ------------------------------------------------------------ 方块电台封面缓存
@@ -246,6 +266,22 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VE
 
     fun clearAiTitles() {
         writableDatabase.delete("ai_titles", null, null)
+    }
+
+    fun progress(trackKey: String): Long = readableDatabase
+        .query("playback_progress", arrayOf("positionMs"), "trackKey=?", arrayOf(trackKey), null, null, null)
+        .use { c -> if (c.moveToFirst()) c.getLong(0) else 0L }
+
+    fun saveProgress(trackKey: String, positionMs: Long) {
+        writableDatabase.insertWithOnConflict(
+            "playback_progress", null,
+            ContentValues().apply {
+                put("trackKey", trackKey)
+                put("positionMs", positionMs)
+                put("updatedAt", System.currentTimeMillis())
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
     }
 
     fun lyricTranslation(key: String): String? = readableDatabase
@@ -486,6 +522,6 @@ class LocalDb(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VE
 
     companion object {
         private const val DB_NAME = "bili_music.db"
-        private const val DB_VERSION = 7
+        private const val DB_VERSION = 8
     }
 }
