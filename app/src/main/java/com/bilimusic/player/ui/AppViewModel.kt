@@ -76,6 +76,8 @@ data class AppUiState(
     val update: com.bilimusic.player.net.GitHubRelease? = null,
     val btAutoPlay: Boolean = true,
     val autoCheckUpdate: Boolean = true,
+    val bassBoost: Int = 0,
+    val loudnessGain: Int = 0,
     val bgPath: String? = null,
     val bgBlur: Int = 18,
     val bgDim: Int = 35,
@@ -115,6 +117,8 @@ class AppViewModel : ViewModel() {
             lyricTranslation = settings.lyricTranslation,
             btAutoPlay = settings.btAutoPlay,
             autoCheckUpdate = settings.autoCheckUpdate,
+            bassBoost = settings.bassBoost,
+            loudnessGain = settings.loudnessGainMb,
             bgBlur = settings.backgroundBlur,
             bgDim = settings.backgroundDim,
             quote = settings.lastQuote,
@@ -310,6 +314,18 @@ class AppViewModel : ViewModel() {
     fun setAutoCheckUpdate(enabled: Boolean) {
         settings.autoCheckUpdate = enabled
         _ui.update { it.copy(autoCheckUpdate = enabled) }
+    }
+
+    fun setBassBoost(value: Int) {
+        settings.bassBoost = value
+        _ui.update { it.copy(bassBoost = settings.bassBoost) }
+        com.bilimusic.player.player.AudioEffects.update()
+    }
+
+    fun setLoudnessGain(value: Int) {
+        settings.loudnessGainMb = value
+        _ui.update { it.copy(loudnessGain = settings.loudnessGainMb) }
+        com.bilimusic.player.player.AudioEffects.update()
     }
 
     fun appVersion(): String = currentVersion()

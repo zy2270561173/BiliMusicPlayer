@@ -52,7 +52,13 @@ data class PlayStreams(
     val durationMs: Long = 0L,
 )
 
-data class LyricLine(val timeMs: Long, val text: String)
+data class LyricWord(val timeMs: Long, val text: String)
+
+data class LyricLine(
+    val timeMs: Long,
+    val text: String,
+    val words: List<LyricWord> = emptyList()
+)
 
 data class QrLogin(val url: String, val qrcodeKey: String)
 

@@ -146,6 +146,10 @@ object IjkEngine {
                 )
             }
             if (startPosition > 0) runCatching { mp.seekTo(startPosition) }
+            runCatching {
+                val session = mp.javaClass.getMethod("getAudioSessionId").invoke(mp) as Int
+                AudioEffects.attach(session)
+            }
             if (autoPlay) {
                 runCatching { mp.setVolume(0f, 0f) }
                 runCatching { mp.start() }
@@ -367,6 +371,7 @@ object IjkEngine {
     private fun releasePlayerInternal() {
         ticker?.cancel()
         ticker = null
+        AudioEffects.release()
         player?.let { p ->
             runCatching { p.release() }
         }

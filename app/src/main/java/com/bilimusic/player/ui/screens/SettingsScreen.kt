@@ -312,6 +312,21 @@ fun SettingsScreen(vm: AppViewModel) {
                     onValueChange = { vm.setLyricOffset((it / 100).toInt() * 100) },
                     valueRange = -2000f..2000f
                 )
+                Text("低音增强 ${ui.bassBoost / 10}%", style = MaterialTheme.typography.bodyMedium)
+                Slider(
+                    value = ui.bassBoost.toFloat(),
+                    onValueChange = { vm.setBassBoost(it.toInt()) },
+                    valueRange = 0f..1000f
+                )
+                Text(
+                    "响度均衡 %.1f dB".format(ui.loudnessGain / 100f),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Slider(
+                    value = ui.loudnessGain.toFloat(),
+                    onValueChange = { vm.setLoudnessGain(it.toInt()) },
+                    valueRange = 0f..1500f
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("AI 翻译歌词", style = MaterialTheme.typography.bodyLarge)

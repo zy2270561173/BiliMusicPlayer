@@ -101,6 +101,14 @@ class Settings(context: Context) {
         get() = sp.getBoolean(KEY_AUTO_UPDATE, true)
         set(value) = sp.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
 
+    var bassBoost: Int
+        get() = sp.getInt(KEY_BASS_BOOST, 0)
+        set(value) = sp.edit().putInt(KEY_BASS_BOOST, value.coerceIn(0, 1000)).apply()
+
+    var loudnessGainMb: Int
+        get() = sp.getInt(KEY_LOUDNESS_GAIN, 0)
+        set(value) = sp.edit().putInt(KEY_LOUDNESS_GAIN, value.coerceIn(0, 1500)).apply()
+
     var themeId: String
         get() = sp.getString(KEY_THEME, "purple") ?: "purple"
         set(value) = sp.edit().putString(KEY_THEME, value).apply()
@@ -195,6 +203,8 @@ class Settings(context: Context) {
         private const val KEY_LYRIC_TRANSLATION = "lyric_translation"
         private const val KEY_BT_AUTOPLAY = "bt_autoplay"
         private const val KEY_AUTO_UPDATE = "auto_check_update"
+        private const val KEY_BASS_BOOST = "bass_boost"
+        private const val KEY_LOUDNESS_GAIN = "loudness_gain"
         private const val KEY_THEME = "theme_id"
         private const val KEY_BG_SOURCE = "bg_source"
         private const val KEY_BG_BLUR = "bg_blur"

@@ -226,15 +226,20 @@ class LyricOverlayService : Service() {
         val position = (smoothPositionMs + offset).coerceAtLeast(0)
         var index = lines.indexOfLast { it.timeMs <= position }
         if (index < 0) index = 0
-        val current = lines.getOrNull(index)?.text.orEmpty()
+        val currentLine = lines.getOrNull(index)
+        val current = currentLine?.text.orEmpty()
         val next = lines.getOrNull(index + 1)?.text.orEmpty()
 
-        // 逐字染色（按当前行到下一行的时间线性推进）
-        val lineStart = lines.getOrNull(index)?.timeMs ?: 0L
+        // 逐字染色：有内联时间戳按词推进，否则按行线性推进
+        val lineStart = currentLine?.timeMs ?: 0L
         val lineEnd = lines.getOrNull(index + 1)?.timeMs ?: (lineStart + 6_000)
         val fraction = ((position - lineStart).toFloat() /
             (lineEnd - lineStart).coerceAtLeast(1)).coerceIn(0f, 1f)
-        val chars = (current.length * fraction).toInt().coerceIn(0, current.length)
+        val karaokeChars = com.bilimusic.player.util.Karaoke.charCount(
+            current, currentLine?.words.orEmpty(), position
+        )
+        val chars = if (karaokeChars >= 0) karaokeChars
+        else (current.length * fraction).toInt().coerceIn(0, current.length)
         val dim = (accentColor and 0x00FFFFFF) or 0x66000000
         val spannable = SpannableString(current)
         if (chars > 0) {

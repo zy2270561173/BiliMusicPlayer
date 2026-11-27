@@ -696,6 +696,7 @@ private fun rememberSmoothPosition(
 @Composable
 private fun KaraokeLine(
     text: String,
+    words: List<com.bilimusic.player.model.LyricWord>,
     startMs: Long,
     endMs: Long,
     smoothPosition: State<Long>,
@@ -712,10 +713,19 @@ private fun KaraokeLine(
             while (true) {
                 withFrameNanos {
                     val position = smoothPosition.value + offsetMs
-                    fraction.floatValue = ((position - startMs).toFloat() /
-                        (endMs - startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                    val chars = com.bilimusic.player.util.Karaoke.charCount(text, words, position)
+                    fraction.floatValue = if (chars >= 0 && text.isNotEmpty()) {
+                        chars.toFloat() / text.length
+                    } else {
+                        ((position - startMs).toFloat() /
+                            (endMs - startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                    }
                 }
             }
+        }
+    } else {
+        LaunchedEffect(active) {
+            if (!active) fraction.floatValue = 0f
         }
     }
 
@@ -816,6 +826,7 @@ private fun LyricsView(
                     val nextTime = lines.getOrNull(index + 1)?.timeMs ?: (line.timeMs + 6_000)
                     KaraokeLine(
                         text = line.text,
+                        words = line.words,
                         startMs = line.timeMs,
                         endMs = nextTime,
                         smoothPosition = smoothPosition,
