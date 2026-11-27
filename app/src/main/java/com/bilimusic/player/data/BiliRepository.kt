@@ -263,7 +263,8 @@ class BiliRepository(
 
     suspend fun profile(): com.bilimusic.player.model.UserProfile = client.userProfile()
 
-    suspend fun lyrics(track: Track, useMuYunLyrics: Boolean = true): List<LyricLine> {
+    suspend fun lyrics(track: Track, source: com.bilimusic.player.model.LyricSource =
+        com.bilimusic.player.model.LyricSource.AUTO): List<LyricLine> {
         com.bilimusic.player.util.Diag.log("lyrics start bvid=${track.bvid} cid=${track.cid}")
         val saved = db.lyrics(track.cacheKey) ?: db.lyrics(track.bvid)
         if (!saved.isNullOrBlank()) {
@@ -274,16 +275,15 @@ class BiliRepository(
             }
         }
         val cid = if (track.cid != 0L) track.cid else client.view(track.bvid).cid
-        if (cid != 0L) {
+        if (source != com.bilimusic.player.model.LyricSource.MUYUN && cid != 0L) {
             val official = runCatching { client.lyricLines(track.bvid, cid) }
                 .onFailure { com.bilimusic.player.util.Diag.error("lyrics subtitle", it) }
                 .getOrDefault(emptyList())
             com.bilimusic.player.util.Diag.log("lyrics subtitle n=${official.size}")
             if (official.isNotEmpty()) return official
         }
-        // B 站没有字幕时，用方块电台（QQ 音乐库）按歌名匹配歌词
-        if (!useMuYunLyrics) {
-            com.bilimusic.player.util.Diag.log("lyrics muysky disabled")
+        if (source == com.bilimusic.player.model.LyricSource.BILI) {
+            com.bilimusic.player.util.Diag.log("lyrics source=BILI no subtitle")
             return emptyList()
         }
         var title = track.title

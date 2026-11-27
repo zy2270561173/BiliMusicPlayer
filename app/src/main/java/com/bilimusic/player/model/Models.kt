@@ -109,6 +109,12 @@ enum class BackgroundSource(val label: String) {
     ALCY("随机二次元")
 }
 
+enum class LyricSource(val label: String) {
+    AUTO("自动"),
+    BILI("B站"),
+    MUYUN("QQ音乐")
+}
+
 enum class AudioQuality(val label: String) {
     AUTO("自动"),
     HIRES("Hi-Res 无损"),

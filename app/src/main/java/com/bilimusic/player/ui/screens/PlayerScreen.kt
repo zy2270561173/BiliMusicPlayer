@@ -486,6 +486,21 @@ fun PlayerScreen(
             }
 
             Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                com.bilimusic.player.model.LyricSource.entries.forEach { source ->
+                    GlassFilterChip(
+                        selected = appUi.lyricSource == source,
+                        onClick = { vm.setLyricSource(source) },
+                        text = source.label
+                    )
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

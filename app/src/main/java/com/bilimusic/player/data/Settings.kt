@@ -6,6 +6,7 @@ import com.bilimusic.player.model.AudioQuality
 import com.bilimusic.player.model.BackgroundSource
 import com.bilimusic.player.model.CoverSource
 import com.bilimusic.player.model.DecodeMode
+import com.bilimusic.player.model.LyricSource
 import com.bilimusic.player.model.PlayMode
 import com.bilimusic.player.model.UserProfile
 
@@ -104,6 +105,12 @@ class Settings(context: Context) {
     var ghProxy: Boolean
         get() = sp.getBoolean(KEY_GH_PROXY, true)
         set(value) = sp.edit().putBoolean(KEY_GH_PROXY, value).apply()
+
+    var lyricSource: LyricSource
+        get() = runCatching {
+            LyricSource.valueOf(sp.getString(KEY_LYRIC_SOURCE, LyricSource.AUTO.name)!!)
+        }.getOrDefault(LyricSource.AUTO)
+        set(value) = sp.edit().putString(KEY_LYRIC_SOURCE, value.name).apply()
 
     var bassBoost: Int
         get() = sp.getInt(KEY_BASS_BOOST, 0)
@@ -208,6 +215,7 @@ class Settings(context: Context) {
         private const val KEY_BT_AUTOPLAY = "bt_autoplay"
         private const val KEY_AUTO_UPDATE = "auto_check_update"
         private const val KEY_GH_PROXY = "gh_proxy"
+        private const val KEY_LYRIC_SOURCE = "lyric_source"
         private const val KEY_BASS_BOOST = "bass_boost"
         private const val KEY_LOUDNESS_GAIN = "loudness_gain"
         private const val KEY_THEME = "theme_id"

@@ -77,6 +77,8 @@ data class AppUiState(
     val btAutoPlay: Boolean = true,
     val autoCheckUpdate: Boolean = true,
     val ghProxy: Boolean = true,
+    val lyricSource: com.bilimusic.player.model.LyricSource =
+        com.bilimusic.player.model.LyricSource.AUTO,
     val bassBoost: Int = 0,
     val loudnessGain: Int = 0,
     val bgPath: String? = null,
@@ -119,6 +121,7 @@ class AppViewModel : ViewModel() {
             btAutoPlay = settings.btAutoPlay,
             autoCheckUpdate = settings.autoCheckUpdate,
             ghProxy = settings.ghProxy,
+            lyricSource = settings.lyricSource,
             bassBoost = settings.bassBoost,
             loudnessGain = settings.loudnessGainMb,
             bgBlur = settings.backgroundBlur,
@@ -322,6 +325,15 @@ class AppViewModel : ViewModel() {
         settings.ghProxy = enabled
         _ui.update { it.copy(ghProxy = enabled) }
         toast(if (enabled) "已开启 gh-proxy 加速" else "已关闭 gh-proxy 加速")
+    }
+
+    fun setLyricSource(source: com.bilimusic.player.model.LyricSource) {
+        settings.lyricSource = source
+        _ui.update { it.copy(lyricSource = source, lyricsFor = "") }
+        val player = PlayerController.state.value
+        if (player.hasMedia && player.bvid.isNotBlank()) {
+            loadLyrics(player.bvid, player.cid, player.title, player.artist)
+        }
     }
 
     fun setBassBoost(value: Int) {
@@ -931,7 +943,7 @@ class AppViewModel : ViewModel() {
             val result = runCatching {
                 repo.lyrics(
                     Track(bvid = bvid, cid = cid, title = title, owner = artist),
-                    useMuYunLyrics = settings.muYunLyrics
+                    source = settings.lyricSource
                 )
             }
             result.onFailure { com.bilimusic.player.util.Diag.error("loadLyrics", it) }
