@@ -74,6 +74,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -327,8 +328,9 @@ fun PlayerScreen(
                         model = player.artwork,
                         contentDescription = null,
                         modifier = Modifier
-                            .size(250.dp)
-                            .clip(RoundedCornerShape(26.dp))
+                            .size(300.dp)
+                            .shadow(20.dp, RoundedCornerShape(32.dp), clip = false)
+                            .clip(RoundedCornerShape(32.dp))
                             .background(Color.White.copy(alpha = 0.06f)),
                         contentScale = ContentScale.Crop
                     )
@@ -412,11 +414,11 @@ fun PlayerScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { PlayerController.previous() }) {
-                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "上一首", modifier = Modifier.size(32.dp))
+                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "上一首", modifier = Modifier.size(34.dp))
                 }
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(76.dp)
                         .clip(CircleShape)
                         .background(
                             Brush.linearGradient(listOf(Color(0xFF6FA8FF), Color(0xFFFF7AA2)))
@@ -428,12 +430,12 @@ fun PlayerScreen(
                             imageVector = if (player.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             contentDescription = if (player.isPlaying) "暂停" else "播放",
                             tint = Color.White,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.size(40.dp)
                         )
                     }
                 }
                 IconButton(onClick = { PlayerController.next() }) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = "下一首", modifier = Modifier.size(32.dp))
+                    Icon(Icons.Rounded.SkipNext, contentDescription = "下一首", modifier = Modifier.size(34.dp))
                 }
             }
 

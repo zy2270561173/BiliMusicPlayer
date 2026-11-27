@@ -1,6 +1,8 @@
 package com.bilimusic.player.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -12,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bilimusic.player.R
 
@@ -34,13 +37,21 @@ val TextSecondary = Color(0xFFA8A6C0)
 val TitleFont = FontFamily(Font(R.font.zcool_kuaile, FontWeight.Normal))
 
 private val AppTypography = Typography(
-    headlineLarge = TextStyle(fontFamily = TitleFont, fontSize = 32.sp),
-    headlineMedium = TextStyle(fontFamily = TitleFont, fontSize = 26.sp),
-    titleLarge = TextStyle(fontFamily = TitleFont, fontSize = 22.sp),
-    titleMedium = TextStyle(fontFamily = TitleFont, fontSize = 18.sp),
-    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontSize = 13.sp, lineHeight = 21.sp),
+    headlineLarge = TextStyle(fontFamily = TitleFont, fontSize = 36.sp),
+    headlineMedium = TextStyle(fontFamily = TitleFont, fontSize = 30.sp),
+    titleLarge = TextStyle(fontFamily = TitleFont, fontSize = 26.sp),
+    titleMedium = TextStyle(fontFamily = TitleFont, fontSize = 20.sp),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 26.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
     labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 16.sp)
+)
+
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 @Composable
@@ -64,6 +75,7 @@ fun BiliMusicTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = colors,
             typography = AppTypography,
+            shapes = AppShapes,
             content = content
         )
     }

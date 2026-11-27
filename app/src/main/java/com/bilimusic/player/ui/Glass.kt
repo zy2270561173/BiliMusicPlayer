@@ -86,7 +86,7 @@ object NoiseTexture {
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    corner: Int = 24,
+    corner: Int = 28,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
@@ -141,7 +141,7 @@ fun GlassCard(
 
 @Composable
 fun SongListCard(list: SongList, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(28.dp)
     val palette = LocalPalette.current
     Box(
         modifier = Modifier
@@ -237,7 +237,7 @@ fun GlassFilterChip(selected: Boolean, onClick: () -> Unit, text: String) {
     FilterChip(
         selected = selected,
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(24.dp),
         label = { Text(text, style = MaterialTheme.typography.labelSmall) },
         colors = FilterChipDefaults.filterChipColors(
             containerColor = Color.White.copy(alpha = 0.06f),

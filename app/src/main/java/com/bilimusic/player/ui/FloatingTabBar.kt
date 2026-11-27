@@ -58,7 +58,7 @@ fun FloatingTabBar(current: Screen, onSelect: (Screen) -> Unit) {
                     val selected = current == tab.screen
                     Column(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(28.dp))
                             .then(
                                 if (selected) {
                                     Modifier.background(
