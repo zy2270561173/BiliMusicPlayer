@@ -94,6 +94,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -485,86 +486,26 @@ fun PlayerScreen(
                 }
             }
 
-            Spacer(Modifier.height(4.dp))
-            Spacer(Modifier.height(4.dp))
-            Row(
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "上滑查看歌词",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                com.bilimusic.player.model.LyricSource.entries.forEach { source ->
-                    GlassFilterChip(
-                        selected = appUi.lyricSource == source,
-                        onClick = { vm.setLyricSource(source) },
-                        text = source.label
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
+                    .clickable { lyricsExpanded = true }
                     .pointerInput(player.bvid) {
                         var total = 0f
                         detectVerticalDragGestures(
                             onDragStart = { total = 0f },
                             onVerticalDrag = { _, delta -> total += delta },
                             onDragEnd = {
-                                if (total < -60.dp.toPx()) lyricsExpanded = true
+                                if (total < -50.dp.toPx()) lyricsExpanded = true
                             }
                         )
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "歌词",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    "  -0.5s",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { vm.adjustLyricOffset(-500) }
-                )
-                Text(
-                    "  +0.5s",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { vm.adjustLyricOffset(500) }
-                )
-                Text(
-                    if (appUi.lyricTranslation) "  译文✓" else "  译文",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.clickable {
-                        vm.setLyricTranslation(!appUi.lyricTranslation)
                     }
-                )
-                Text(
-                    "  全屏",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { lyricsExpanded = true }
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "导入 / 替换 LRC",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable {
-                        lyricText = ""
-                        showLyricsDialog = true
-                    }
-                )
-            }
-            LyricsView(
-                lines = lyrics,
-                translations = translations,
-                positionMs = player.positionMs,
-                smoothPosition = smoothPosition,
-                offsetMs = appUi.lyricOffsetMs,
-                loading = lyricsLoading
+                    .padding(vertical = 10.dp)
             )
             }
         }
@@ -582,6 +523,8 @@ fun PlayerScreen(
             positionMs = player.positionMs,
             smoothPosition = smoothPosition,
             offsetMs = appUi.lyricOffsetMs,
+            lyricSource = appUi.lyricSource,
+            onSource = { vm.setLyricSource(it) },
             onClose = { lyricsExpanded = false }
         )
     }
@@ -834,6 +777,8 @@ private fun LyricsFullPage(
     positionMs: Long,
     smoothPosition: State<Long>,
     offsetMs: Int,
+    lyricSource: com.bilimusic.player.model.LyricSource,
+    onSource: (com.bilimusic.player.model.LyricSource) -> Unit,
     onClose: () -> Unit
 ) {
     val adjusted = positionMs + offsetMs
@@ -913,28 +858,49 @@ private fun LyricsFullPage(
                 )
             }
             Spacer(Modifier.height(12.dp))
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(vertical = 24.dp)
-            ) {
-                itemsIndexed(lyrics) { index, line ->
-                    val isActive = index == active
-                    val nextTime = lyrics.getOrNull(index + 1)?.timeMs ?: (line.timeMs + 6_000)
-                    KaraokeLine(
-                        text = line.text,
-                        words = line.words,
-                        startMs = line.timeMs,
-                        endMs = nextTime,
-                        smoothPosition = smoothPosition,
-                        offsetMs = offsetMs,
-                        active = isActive,
-                        primary = MaterialTheme.colorScheme.primary,
-                        dimColor = Color.White.copy(alpha = 0.40f),
-                        style = if (isActive) MaterialTheme.typography.titleLarge
-                        else MaterialTheme.typography.bodyLarge,
-                        translation = translations.getOrNull(index)?.text
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.bilimusic.player.model.LyricSource.entries.forEach { source ->
+                    GlassFilterChip(
+                        selected = lyricSource == source,
+                        onClick = { onSource(source) },
+                        text = source.label
                     )
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            val windowStart = (active - 2).coerceAtLeast(0)
+            val windowEnd = (active + 3).coerceAtMost(lyrics.size)
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    for (index in windowStart until windowEnd) {
+                        val line = lyrics[index]
+                        val isActive = index == active
+                        val nextTime = lyrics.getOrNull(index + 1)?.timeMs
+                            ?: (line.timeMs + 6_000)
+                        KaraokeLine(
+                            text = line.text,
+                            words = line.words,
+                            startMs = line.timeMs,
+                            endMs = nextTime,
+                            smoothPosition = smoothPosition,
+                            offsetMs = offsetMs,
+                            active = isActive,
+                            primary = MaterialTheme.colorScheme.primary,
+                            dimColor = Color.White.copy(alpha = 0.35f),
+                            style = if (isActive) {
+                                MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp)
+                            } else {
+                                MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp)
+                            },
+                            translation = translations.getOrNull(index)?.text
+                        )
+                    }
                 }
             }
         }
