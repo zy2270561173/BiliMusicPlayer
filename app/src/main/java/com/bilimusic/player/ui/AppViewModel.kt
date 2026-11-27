@@ -73,6 +73,9 @@ data class AppUiState(
     val lyricTranslation: Boolean = false,
     val sleepRemainingMs: Long = 0L,
     val sleepAfterTrack: Boolean = false,
+    val update: com.bilimusic.player.net.GitHubRelease? = null,
+    val btAutoPlay: Boolean = true,
+    val autoCheckUpdate: Boolean = true,
     val bgPath: String? = null,
     val bgBlur: Int = 18,
     val bgDim: Int = 35,
@@ -87,6 +90,10 @@ data class AppUiState(
 )
 
 class AppViewModel : ViewModel() {
+
+    private companion object {
+        const val APK_MIME = "application/vnd.android.package-archive"
+    }
 
     private val repo: BiliRepository = ServiceLocator.repo
     private val settings: Settings = ServiceLocator.settings
@@ -106,6 +113,8 @@ class AppViewModel : ViewModel() {
             introSkipSec = settings.introSkipSec,
             lyricOffsetMs = settings.lyricOffsetMs,
             lyricTranslation = settings.lyricTranslation,
+            btAutoPlay = settings.btAutoPlay,
+            autoCheckUpdate = settings.autoCheckUpdate,
             bgBlur = settings.backgroundBlur,
             bgDim = settings.backgroundDim,
             quote = settings.lastQuote,
@@ -132,6 +141,9 @@ class AppViewModel : ViewModel() {
         resolveWallpaper()
         refreshQuote()
         reloadHistory()
+        if (settings.autoCheckUpdate) {
+            viewModelScope.launch { checkUpdate(manual = false) }
+        }
         if (settings.floatingLyrics && hasOverlayPermission()) {
             startFloatingLyrics()
         }
@@ -285,6 +297,151 @@ class AppViewModel : ViewModel() {
         PlayerController.stopAfterCurrent = false
         _ui.update { it.copy(sleepRemainingMs = 0, sleepAfterTrack = false) }
         toast("已取消定时")
+    }
+
+    // ------------------------------------------------------------ 版本更新 / 蓝牙设置
+
+    fun setBtAutoPlay(enabled: Boolean) {
+        settings.btAutoPlay = enabled
+        _ui.update { it.copy(btAutoPlay = enabled) }
+        toast(if (enabled) "蓝牙连接后自动播放已开启" else "蓝牙连接后自动播放已关闭")
+    }
+
+    fun setAutoCheckUpdate(enabled: Boolean) {
+        settings.autoCheckUpdate = enabled
+        _ui.update { it.copy(autoCheckUpdate = enabled) }
+    }
+
+    fun appVersion(): String = currentVersion()
+
+    fun checkUpdate(manual: Boolean) {
+        viewModelScope.launch {
+            val release = com.bilimusic.player.net.UpdateChecker.latest()
+            if (release == null) {
+                if (manual) toast("检查更新失败，请检查网络")
+                return@launch
+            }
+            if (isNewerVersion(release.version, currentVersion())) {
+                _ui.update { it.copy(update = release) }
+            } else if (manual) {
+                toast("已是最新版本 ${currentVersion()}")
+            }
+        }
+    }
+
+    fun dismissUpdate() {
+        _ui.update { it.copy(update = null) }
+    }
+
+    fun openUrl(url: String) {
+        if (url.isBlank()) return
+        runCatching {
+            ServiceLocator.context.startActivity(
+                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
+    fun downloadAndInstallUpdate() {
+        val update = _ui.value.update ?: return
+        if (update.apkUrl.isBlank()) {
+            openUrl(update.pageUrl)
+            return
+        }
+        val context = ServiceLocator.context
+        if (android.os.Build.VERSION.SDK_INT >= 26 &&
+            !context.packageManager.canRequestPackageInstalls()
+        ) {
+            toast("请允许「安装未知来源应用」后重试")
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        android.net.Uri.parse("package:${context.packageName}")
+                    ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+            return
+        }
+        val fileName = "BiliMusicPlayer-${update.version}.apk"
+        val request = android.app.DownloadManager.Request(android.net.Uri.parse(update.apkUrl))
+            .setTitle("BiliMusicPlayer ${update.version}")
+            .setMimeType(APK_MIME)
+            .setNotificationVisibility(
+                android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            )
+            .setDestinationInExternalFilesDir(
+                context,
+                android.os.Environment.DIRECTORY_DOWNLOADS,
+                fileName
+            )
+        val manager = context.getSystemService(android.app.DownloadManager::class.java) ?: return
+        val id = manager.enqueue(request)
+        toast("开始下载 ${update.version}…")
+        registerDownloadReceiver(id, fileName)
+    }
+
+    private var downloadReceiver: android.content.BroadcastReceiver? = null
+
+    private fun registerDownloadReceiver(id: Long, fileName: String) {
+        val context = ServiceLocator.context
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(ctx: android.content.Context?, intent: android.content.Intent?) {
+                if (intent?.getLongExtra(android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1L) != id) {
+                    return
+                }
+                runCatching { context.unregisterReceiver(this) }
+                downloadReceiver = null
+                val file = java.io.File(
+                    context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS),
+                    fileName
+                )
+                if (!file.exists()) {
+                    toast("安装包下载失败")
+                    return
+                }
+                runCatching {
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        context, "${context.packageName}.fileprovider", file
+                    )
+                    context.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_VIEW)
+                            .setDataAndType(uri, APK_MIME)
+                            .addFlags(
+                                android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                    )
+                }.onFailure { toast("无法启动安装器") }
+            }
+        }
+        downloadReceiver = receiver
+        androidx.core.content.ContextCompat.registerReceiver(
+            context,
+            receiver,
+            android.content.IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED
+        )
+    }
+
+    private fun currentVersion(): String =
+        runCatching {
+            @Suppress("DEPRECATION")
+            ServiceLocator.context.packageManager
+                .getPackageInfo(ServiceLocator.context.packageName, 0).versionName
+        }.getOrNull().orEmpty()
+
+    private fun isNewerVersion(latest: String, current: String): Boolean {
+        val a = latest.split('.').map { it.toIntOrNull() ?: 0 }
+        val b = current.split('.').map { it.toIntOrNull() ?: 0 }
+        val size = maxOf(a.size, b.size)
+        for (i in 0 until size) {
+            val x = a.getOrElse(i) { 0 }
+            val y = b.getOrElse(i) { 0 }
+            if (x != y) return x > y
+        }
+        return false
     }
 
     // ------------------------------------------------------------ 外观 / 背景

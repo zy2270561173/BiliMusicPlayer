@@ -93,6 +93,14 @@ class Settings(context: Context) {
         get() = sp.getBoolean(KEY_LYRIC_TRANSLATION, false)
         set(value) = sp.edit().putBoolean(KEY_LYRIC_TRANSLATION, value).apply()
 
+    var btAutoPlay: Boolean
+        get() = sp.getBoolean(KEY_BT_AUTOPLAY, true)
+        set(value) = sp.edit().putBoolean(KEY_BT_AUTOPLAY, value).apply()
+
+    var autoCheckUpdate: Boolean
+        get() = sp.getBoolean(KEY_AUTO_UPDATE, true)
+        set(value) = sp.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
+
     var themeId: String
         get() = sp.getString(KEY_THEME, "purple") ?: "purple"
         set(value) = sp.edit().putString(KEY_THEME, value).apply()
@@ -185,6 +193,8 @@ class Settings(context: Context) {
         private const val KEY_INTRO_SKIP = "intro_skip"
         private const val KEY_LYRIC_OFFSET = "lyric_offset"
         private const val KEY_LYRIC_TRANSLATION = "lyric_translation"
+        private const val KEY_BT_AUTOPLAY = "bt_autoplay"
+        private const val KEY_AUTO_UPDATE = "auto_check_update"
         private const val KEY_THEME = "theme_id"
         private const val KEY_BG_SOURCE = "bg_source"
         private const val KEY_BG_BLUR = "bg_blur"

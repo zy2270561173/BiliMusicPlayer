@@ -8,6 +8,7 @@ import com.bilimusic.player.data.BiliRepository
 import com.bilimusic.player.data.LocalDb
 import com.bilimusic.player.data.Settings
 import com.bilimusic.player.net.BiliClient
+import com.bilimusic.player.player.BluetoothMonitor
 
 object AppVisibility {
     @Volatile var isForeground: Boolean = false
@@ -17,6 +18,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         ServiceLocator.init(this)
+        BluetoothMonitor.init(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             private var started = 0
 

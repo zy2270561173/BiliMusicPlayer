@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,5 +110,38 @@ fun AppRoot(vm: AppViewModel) {
                 FloatingTabBar(current = ui.screen) { vm.switchTab(it) }
             }
         }
+    }
+
+    val update = ui.update
+    if (update != null) {
+        AlertDialog(
+            onDismissRequest = { vm.dismissUpdate() },
+            title = { Text("发现新版本 v${update.version}") },
+            text = {
+                Column {
+                    Text(
+                        "当前版本 ${vm.appVersion()}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (update.notes.isNotBlank()) {
+                        Text(
+                            update.notes.take(800),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.downloadAndInstallUpdate() }) { Text("下载并安装") }
+            },
+            dismissButton = {
+                androidx.compose.foundation.layout.Row {
+                    TextButton(onClick = { vm.openUrl(update.pageUrl) }) { Text("发布页") }
+                    TextButton(onClick = { vm.dismissUpdate() }) { Text("稍后") }
+                }
+            }
+        )
     }
 }

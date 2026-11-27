@@ -326,6 +326,42 @@ fun SettingsScreen(vm: AppViewModel) {
                         onCheckedChange = { vm.setLyricTranslation(it) }
                     )
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("蓝牙连接自动播放", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "耳机断开时暂停；重新连接且 App 在后台时继续播放",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = ui.btAutoPlay,
+                        onCheckedChange = { vm.setBtAutoPlay(it) }
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("自动检查更新", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "启动时检查 GitHub Releases",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = ui.autoCheckUpdate,
+                        onCheckedChange = { vm.setAutoCheckUpdate(it) }
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "当前版本 ${vm.appVersion()}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { vm.checkUpdate(true) }) { Text("检查更新") }
+                }
             }
         }
 
